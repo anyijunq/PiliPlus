@@ -149,11 +149,6 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
           setState(() {});
         }
 
-        void updateOnlySeniorDanmaku(bool val) {
-          DanmakuOptions.onlySeniorDanmaku = val;
-          setState(() {});
-        }
-
         void updateLiveDmMinMedalLevel(double val) {
           DanmakuOptions.liveDmMinMedalLevel = val.toInt();
           setState(() {});
@@ -224,32 +219,11 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                           onChanged: updateDanmakuWeight,
                         ),
                       ),
-                      Row(
-                        mainAxisAlignment: .spaceBetween,
-                        children: [
-                          const Text('只看硬核会员弹幕'),
-                          Switch(
-                            value: DanmakuOptions.onlySeniorDanmaku,
-                            onChanged: updateOnlySeniorDanmaku,
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(
-                          '说明：仅显示权重为 11（硬核档）的弹幕，与官方「硬核会员弹幕模式」效果一致，无需账号为硬核会员；注意该档位不完全等同于硬核会员本人发送',
-                          style: TextStyle(
-                            fontSize: 11,
-                            height: 1.35,
-                            color: theme.colorScheme.outline,
-                          ),
-                        ),
-                      ),
                     ] else ...[
                       Row(
                         mainAxisAlignment: .spaceBetween,
                         children: [
-                          const Text('屏蔽低粉丝牌发言'),
+                          const Text('屏蔽发言用户等级'),
                           Text(
                             DanmakuOptions.liveDmMinMedalLevel == 0
                                 ? '关闭'
@@ -274,17 +248,6 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                               ? '关闭'
                               : 'Lv.${DanmakuOptions.liveDmMinMedalLevel}',
                           onChanged: updateLiveDmMinMedalLevel,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(
-                          '说明：按发送者佩戴的粉丝牌等级过滤直播发言，低于设定等级将被屏蔽；未佩戴粉丝牌视为 0 级，0 为关闭',
-                          style: TextStyle(
-                            fontSize: 11,
-                            height: 1.35,
-                            color: theme.colorScheme.outline,
-                          ),
                         ),
                       ),
                     ],
