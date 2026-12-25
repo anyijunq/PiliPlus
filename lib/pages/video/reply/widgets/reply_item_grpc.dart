@@ -368,7 +368,12 @@ class ReplyItemGrpc extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildAvatar(),
+              // 与昵称行（固定 38 高）垂直居中对齐，避免有无装扮卡片时头像位置上下跳动
+              SizedBox(
+                width: kReplyAvatarSize,
+                height: kReplyGarbHeight,
+                child: Center(child: _buildAvatar()),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -516,50 +521,55 @@ class ReplyItemGrpc extends StatelessWidget {
       );
     }
 
-    final nameRow = Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Row(
-            spacing: 5,
-            children: [
-              Flexible(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _toUserPage,
-                  child: Text(
-                    basic.name,
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                    style: TextStyle(
-                      color: (vip.status > 0 && vip.type == 2)
-                          ? colorScheme.vipColor
-                          : colorScheme.primary,
-                      fontSize: 14,
-                      height: 1.2,
+    // 固定昵称行高度（与装扮卡片高度一致），保证有无装扮卡片的评论
+    // 头像、昵称、正文的纵向位置完全一致
+    final nameRow = SizedBox(
+      height: kReplyGarbHeight,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Row(
+              spacing: 5,
+              children: [
+                Flexible(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _toUserPage,
+                    child: Text(
+                      basic.name,
+                      maxLines: 1,
+                      overflow: .ellipsis,
+                      style: TextStyle(
+                        color: (vip.status > 0 && vip.type == 2)
+                            ? colorScheme.vipColor
+                            : colorScheme.primary,
+                        fontSize: 14,
+                        height: 1.2,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              BiliUtils.levelPicture(
-                basic.level.toInt(),
-                isSeniorMember: senior.isSeniorMember == 1,
-                height: 12,
-              ),
-              if (replyItem.mid == upMid)
-                const PBadge(
-                  text: 'UP',
-                  size: .small,
-                  isStack: false,
-                  fontSize: 9,
-                )
-              else if (GlobalData().showMedal && memberV2.hasMedal())
-                _buildFansMedal(memberV2.medal),
-            ],
+                BiliUtils.levelPicture(
+                  basic.level.toInt(),
+                  isSeniorMember: senior.isSeniorMember == 1,
+                  height: 12,
+                ),
+                if (replyItem.mid == upMid)
+                  const PBadge(
+                    text: 'UP',
+                    size: .small,
+                    isStack: false,
+                    fontSize: 9,
+                  )
+                else if (GlobalData().showMedal && memberV2.hasMedal())
+                  _buildFansMedal(memberV2.medal),
+              ],
+            ),
           ),
-        ),
-        ?garbWidget,
-      ],
+          ?garbWidget,
+        ],
+      ),
     );
 
     if (replyLevel != 0) {
