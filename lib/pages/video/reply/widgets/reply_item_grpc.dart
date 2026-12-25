@@ -249,6 +249,7 @@ class ReplyItemGrpc extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
+    final garbWidget = _buildGarbWidget();
 
     VoidCallback? onTap, onLongpress;
     Widget? vote;
@@ -368,43 +369,58 @@ class ReplyItemGrpc extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 与昵称行（固定 38 高）垂直居中对齐，避免有无装扮卡片时头像位置上下跳动
-              SizedBox(
-                width: kReplyAvatarSize,
-                height: kReplyGarbHeight,
-                child: Center(child: _buildAvatar()),
-              ),
+              _buildAvatar(),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    _buildNameRow(context, colorScheme),
-                    if (vote != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: vote,
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5),
-                      child: message,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // 昵称行右侧预留装扮卡片宽度，避免长昵称被卡片压住
+                        Padding(
+                          padding: EdgeInsets.only(
+                            right: garbWidget != null ? 88 : 0,
+                          ),
+                          child: _buildNameRow(context, colorScheme),
+                        ),
+                        if (vote != null)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              top: 4,
+                              right: garbWidget != null ? 88 : 0,
+                            ),
+                            child: vote,
+                          ),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: 5,
+                            right: garbWidget != null ? 88 : 0,
+                          ),
+                          child: message,
+                        ),
+                        if (pictures != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: pictures,
+                          ),
+                        if (actions != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: actions,
+                          ),
+                        if (replies != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: replies,
+                          ),
+                      ],
                     ),
-                    if (pictures != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: pictures,
-                      ),
-                    if (actions != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: actions,
-                      ),
-                    if (replies != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: replies,
-                      ),
+                    // 装扮卡片浮在右上角，不参与布局，不顶开昵称和正文
+                    if (garbWidget != null)
+                      Positioned(top: 0, right: 0, child: garbWidget),
                   ],
                 ),
               ),
@@ -466,110 +482,105 @@ class ReplyItemGrpc extends StatelessWidget {
     );
   }
 
-  Widget _buildNameRow(BuildContext context, ColorScheme colorScheme) {
-    final memberV2 = replyItem.memberV2;
-    final vip = memberV2.vip;
-    final garb = memberV2.garb;
-    final basic = memberV2.basic;
-    final senior = memberV2.senior;
-
-    Widget? garbWidget;
-    if (GlobalData().showMedal && garb.hasCardImage()) {
-      Widget? fanNum;
-      if (garb.hasCardNumber()) {
-        fanNum = Text(
-          '${garb.fanNumPrefix}\n${garb.cardNumber}',
-          textAlign: TextAlign.right,
-          style: TextStyle(
-            fontSize: 8,
-            height: 1.1,
-            fontFamily: Assets.digitalNum,
-            color: ColourUtils.parseColor(garb.cardFanColor),
-          ),
-        );
-      }
-      garbWidget = Padding(
-        padding: const EdgeInsets.only(left: 8),
-        // 装扮卡片图片原始宽高比可能很大（左侧大面积为透明区域），
-        // 若不限制占位宽度会把昵称挤出可视区域，这里固定 80dp 宽并右对齐裁剪。
-        child: SizedBox(
-          width: 80,
-          height: kReplyGarbHeight,
-          child: Stack(
-            alignment: Alignment.centerRight,
-            clipBehavior: Clip.hardEdge,
-            children: [
-              Positioned(
-                top: 0,
-                bottom: 0,
-                right: 0,
-                child: CachedNetworkImage(
-                  height: kReplyGarbHeight,
-                  isCacheWidth: false,
-                  gaplessPlayback: true,
-                  imageUrl: ImageUtils.safeThumbnailUrl(garb.cardImage),
-                ),
-              ),
-              if (fanNum != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: fanNum,
-                ),
-            ],
-          ),
+  Widget? _buildGarbWidget() {
+    final garb = replyItem.memberV2.garb;
+    if (!GlobalData().showMedal || !garb.hasCardImage()) {
+      return null;
+    }
+    Widget? fanNum;
+    if (garb.hasCardNumber()) {
+      fanNum = Text(
+        '${garb.fanNumPrefix}\n${garb.cardNumber}',
+        textAlign: TextAlign.right,
+        style: TextStyle(
+          fontSize: 8,
+          height: 1.1,
+          fontFamily: Assets.digitalNum,
+          color: ColourUtils.parseColor(garb.cardFanColor),
         ),
       );
     }
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      // 装扮卡片图片原始宽高比可能很大（左侧大面积为透明区域），
+      // 若不限制占位宽度会把昵称挤出可视区域，这里固定 80dp 宽并右对齐裁剪。
+      child: SizedBox(
+        width: 80,
+        height: kReplyGarbHeight,
+        child: Stack(
+          alignment: Alignment.centerRight,
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              child: CachedNetworkImage(
+                height: kReplyGarbHeight,
+                isCacheWidth: false,
+                gaplessPlayback: true,
+                imageUrl: ImageUtils.safeThumbnailUrl(garb.cardImage),
+              ),
+            ),
+            if (fanNum != null)
+              Padding(padding: const EdgeInsets.only(right: 4), child: fanNum),
+          ],
+        ),
+      ),
+    );
+  }
 
-    // 固定昵称行高度（与装扮卡片高度一致），保证有无装扮卡片的评论
-    // 头像、昵称、正文的纵向位置完全一致
-    final nameRow = SizedBox(
-      height: kReplyGarbHeight,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Row(
-              spacing: 5,
-              children: [
-                Flexible(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _toUserPage,
-                    child: Text(
-                      basic.name,
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                      style: TextStyle(
-                        color: (vip.status > 0 && vip.type == 2)
-                            ? colorScheme.vipColor
-                            : colorScheme.primary,
-                        fontSize: 14,
-                        height: 1.2,
-                      ),
+  Widget _buildNameRow(BuildContext context, ColorScheme colorScheme) {
+    final memberV2 = replyItem.memberV2;
+    final vip = memberV2.vip;
+    final basic = memberV2.basic;
+    final senior = memberV2.senior;
+
+    // 昵称行不固定高度，内容顶部对齐，与官方 App 一致：头像和昵称都贴顶，
+    // 装扮卡片改为在 Stack 中右上角悬浮，不再参与高度计算。
+    final nameRow = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Row(
+            spacing: 5,
+            children: [
+              Flexible(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _toUserPage,
+                  child: Text(
+                    basic.name,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(
+                      color: (vip.status > 0 && vip.type == 2)
+                          ? colorScheme.vipColor
+                          : colorScheme.primary,
+                      fontSize: 14,
+                      height: 1.2,
                     ),
                   ),
                 ),
-                BiliUtils.levelPicture(
-                  basic.level.toInt(),
-                  isSeniorMember: senior.isSeniorMember == 1,
-                  height: 12,
-                ),
-                if (replyItem.mid == upMid)
-                  const PBadge(
-                    text: 'UP',
-                    size: .small,
-                    isStack: false,
-                    fontSize: 9,
-                  )
-                else if (GlobalData().showMedal && memberV2.hasMedal())
-                  _buildFansMedal(memberV2.medal),
-              ],
-            ),
+              ),
+              BiliUtils.levelPicture(
+                basic.level.toInt(),
+                isSeniorMember: senior.isSeniorMember == 1,
+                height: 12,
+              ),
+              if (replyItem.mid == upMid)
+                const PBadge(
+                  text: 'UP',
+                  size: .small,
+                  isStack: false,
+                  fontSize: 9,
+                )
+              else if (GlobalData().showMedal && memberV2.hasMedal())
+                _buildFansMedal(memberV2.medal),
+            ],
           ),
-          ?garbWidget,
-        ],
-      ),
+        ),
+      ],
     );
 
     if (replyLevel != 0) {
