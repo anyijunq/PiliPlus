@@ -10,6 +10,9 @@ abstract final class DanmakuOptions {
 
   static int danmakuWeight = Pref.danmakuWeight;
 
+  /// 只看硬核会员弹幕：本地只保留 weight 为 11（硬核档）的弹幕，不要求账号为硬核会员。
+  static bool onlySeniorDanmaku = Pref.onlySeniorDanmaku;
+
   /// 屏蔽粉丝牌等级低于该值的直播发言，0 为关闭；未佩戴粉丝牌按 0 级处理。
   static int liveDmMinMedalLevel = Pref.liveDmMinMedalLevel;
 
@@ -68,6 +71,7 @@ abstract final class DanmakuOptions {
       SettingBoxKey.danmakuStatic2Scroll: danmakuStatic2Scroll,
       SettingBoxKey.danmakuFixedV: danmakuFixedV,
       SettingBoxKey.danmakuWeight: danmakuWeight,
+      SettingBoxKey.onlySeniorDanmaku: onlySeniorDanmaku,
       SettingBoxKey.liveDmMinMedalLevel: liveDmMinMedalLevel,
       SettingBoxKey.danmakuOpacity: danmakuOpacity,
     });

@@ -149,6 +149,11 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
           setState(() {});
         }
 
+        void updateOnlySeniorDanmaku(bool val) {
+          DanmakuOptions.onlySeniorDanmaku = val;
+          setState(() {});
+        }
+
         void updateLiveDmMinMedalLevel(double val) {
           DanmakuOptions.liveDmMinMedalLevel = val.toInt();
           setState(() {});
@@ -217,6 +222,27 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                           divisions: 11,
                           label: DanmakuOptions.danmakuWeight.toString(),
                           onChanged: updateDanmakuWeight,
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: .spaceBetween,
+                        children: [
+                          const Text('只看硬核会员弹幕'),
+                          Switch(
+                            value: DanmakuOptions.onlySeniorDanmaku,
+                            onChanged: updateOnlySeniorDanmaku,
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Text(
+                          '说明：仅显示权重为 11（硬核档）的弹幕，与官方「硬核会员弹幕模式」效果一致，无需账号为硬核会员；注意该档位不完全等同于硬核会员本人发送',
+                          style: TextStyle(
+                            fontSize: 11,
+                            height: 1.35,
+                            color: theme.colorScheme.outline,
+                          ),
                         ),
                       ),
                     ] else ...[

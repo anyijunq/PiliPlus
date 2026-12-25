@@ -116,8 +116,11 @@ class _PlDanmakuState extends State<PlDanmaku> {
     if (currentDanmakuList != null) {
       final blockColorful = DanmakuOptions.blockColorful;
       final danmakuWeight = DanmakuOptions.danmakuWeight;
+      final onlySeniorDanmaku = DanmakuOptions.onlySeniorDanmaku;
       for (DanmakuElem e in currentDanmakuList) {
         if (e.weight < danmakuWeight) continue;
+        // 硬核会员弹幕模式：官方即按屏蔽等级 11（weight > 10）过滤，本地实现不依赖账号权限
+        if (onlySeniorDanmaku && e.weight <= 10) continue;
         if (e.mode == 7) {
           try {
             _controller!.addDanmaku(
