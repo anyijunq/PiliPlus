@@ -9,14 +9,13 @@ abstract final class DanmakuOptions {
   static bool blockColorful = blockTypes.contains(6);
 
   static int danmakuWeight = Pref.danmakuWeight;
-  /// 屏蔽弹幕权重低于该值的弹幕，0 为关闭。
-  /// 注：视频弹幕协议不包含发送者账号等级，只能按弹幕权重（云屏蔽等级）过滤。
-  static int danmakuMinLevel = Pref.danmakuMinLevel;
+
   /// 屏蔽粉丝牌等级低于该值的直播发言，0 为关闭；未佩戴粉丝牌按 0 级处理。
   static int liveDmMinMedalLevel = Pref.liveDmMinMedalLevel;
 
   static bool shouldBlockLiveDanmaku(int medalLevel) =>
       liveDmMinMedalLevel > 0 && medalLevel < liveDmMinMedalLevel;
+
   static double danmakuFontScaleFS = Pref.danmakuFontScaleFS;
   static double danmakuFontScale = Pref.danmakuFontScale;
   static int danmakuFontWeight = Pref.danmakuFontWeight;
@@ -69,7 +68,6 @@ abstract final class DanmakuOptions {
       SettingBoxKey.danmakuStatic2Scroll: danmakuStatic2Scroll,
       SettingBoxKey.danmakuFixedV: danmakuFixedV,
       SettingBoxKey.danmakuWeight: danmakuWeight,
-      SettingBoxKey.danmakuMinLevel: danmakuMinLevel,
       SettingBoxKey.liveDmMinMedalLevel: liveDmMinMedalLevel,
       SettingBoxKey.danmakuOpacity: danmakuOpacity,
     });

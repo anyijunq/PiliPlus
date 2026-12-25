@@ -806,9 +806,6 @@ abstract final class Pref {
   static int get danmakuWeight =>
       _setting.get(SettingBoxKey.danmakuWeight, defaultValue: 0);
 
-  static int get danmakuMinLevel =>
-      _setting.get(SettingBoxKey.danmakuMinLevel, defaultValue: 0);
-
   static int get liveDmMinMedalLevel =>
       _setting.get(SettingBoxKey.liveDmMinMedalLevel, defaultValue: 0);
 

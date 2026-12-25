@@ -149,11 +149,6 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
           setState(() {});
         }
 
-        void updateDanmakuMinLevel(double val) {
-          DanmakuOptions.danmakuMinLevel = val.toInt();
-          setState(() {});
-        }
-
         void updateLiveDmMinMedalLevel(double val) {
           DanmakuOptions.liveDmMinMedalLevel = val.toInt();
           setState(() {});
@@ -222,47 +217,6 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                           divisions: 11,
                           label: DanmakuOptions.danmakuWeight.toString(),
                           onChanged: updateDanmakuWeight,
-                        ),
-                      ),
-                      Row(
-                        mainAxisAlignment: .spaceBetween,
-                        children: [
-                          const Text('屏蔽低等级弹幕'),
-                          Text(
-                            DanmakuOptions.danmakuMinLevel == 0
-                                ? '关闭'
-                                : '低于 ${DanmakuOptions.danmakuMinLevel} 级',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: DanmakuOptions.danmakuMinLevel == 0
-                                  ? theme.colorScheme.outline
-                                  : theme.colorScheme.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: sliderPadding,
-                        child: Slider(
-                          min: 0,
-                          max: 11,
-                          value: DanmakuOptions.danmakuMinLevel.toDouble(),
-                          divisions: 11,
-                          label: DanmakuOptions.danmakuMinLevel == 0
-                              ? '关闭'
-                              : DanmakuOptions.danmakuMinLevel.toString(),
-                          onChanged: updateDanmakuMinLevel,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(
-                          '说明：B站视频弹幕协议不提供发送者账号等级，此处按弹幕权重（云屏蔽等级 0-11）过滤，数值越大屏蔽越严格，0 为关闭',
-                          style: TextStyle(
-                            fontSize: 11,
-                            height: 1.35,
-                            color: theme.colorScheme.outline,
-                          ),
                         ),
                       ),
                     ] else ...[

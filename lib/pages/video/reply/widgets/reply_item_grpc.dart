@@ -485,18 +485,33 @@ class ReplyItemGrpc extends StatelessWidget {
       }
       garbWidget = Padding(
         padding: const EdgeInsets.only(left: 8),
-        child: Stack(
-          alignment: Alignment.centerRight,
-          children: [
-            CachedNetworkImage(
-              height: kReplyGarbHeight,
-              isCacheWidth: false,
-              gaplessPlayback: true,
-              imageUrl: ImageUtils.safeThumbnailUrl(garb.cardImage),
-            ),
-            if (fanNum != null)
-              Padding(padding: const EdgeInsets.only(right: 4), child: fanNum),
-          ],
+        // 装扮卡片图片原始宽高比可能很大（左侧大面积为透明区域），
+        // 若不限制占位宽度会把昵称挤出可视区域，这里固定 80dp 宽并右对齐裁剪。
+        child: SizedBox(
+          width: 80,
+          height: kReplyGarbHeight,
+          child: Stack(
+            alignment: Alignment.centerRight,
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned(
+                top: 0,
+                bottom: 0,
+                right: 0,
+                child: CachedNetworkImage(
+                  height: kReplyGarbHeight,
+                  isCacheWidth: false,
+                  gaplessPlayback: true,
+                  imageUrl: ImageUtils.safeThumbnailUrl(garb.cardImage),
+                ),
+              ),
+              if (fanNum != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: fanNum,
+                ),
+            ],
+          ),
         ),
       );
     }
