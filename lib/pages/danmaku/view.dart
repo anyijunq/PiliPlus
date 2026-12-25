@@ -116,8 +116,12 @@ class _PlDanmakuState extends State<PlDanmaku> {
     if (currentDanmakuList != null) {
       final blockColorful = DanmakuOptions.blockColorful;
       final danmakuWeight = DanmakuOptions.danmakuWeight;
+      final danmakuMinLevel = DanmakuOptions.danmakuMinLevel;
       for (DanmakuElem e in currentDanmakuList) {
         if (e.weight < danmakuWeight) continue;
+        if (!e.isSelf && danmakuMinLevel > 0 && e.weight < danmakuMinLevel) {
+          continue;
+        }
         if (e.mode == 7) {
           try {
             _controller!.addDanmaku(

@@ -215,6 +215,8 @@ abstract final class SettingBoxKey {
       showVipDanmaku = 'showVipDanmaku',
       mergeDanmaku = 'mergeDanmaku',
       danmakuWeight = 'danmakuWeight',
+      danmakuMinLevel = 'danmakuMinLevel',
+      liveDmMinMedalLevel = 'liveDmMinMedalLevel',
       danmakuBlockType = 'danmakuBlockType',
       danmakuShowArea = 'danmakuShowArea',
       danmakuOpacity = 'danmakuOpacity',

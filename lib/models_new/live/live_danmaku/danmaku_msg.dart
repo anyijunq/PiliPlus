@@ -13,6 +13,9 @@ class DanmakuMsg {
   final LiveDanmaku extra;
   final UinfoMedal? medalInfo;
 
+  /// 发送者佩戴的粉丝牌等级，未佩戴（或未点亮）时为 0。
+  final int medalLevel;
+
   const DanmakuMsg({
     required this.name,
     required this.text,
@@ -21,6 +24,7 @@ class DanmakuMsg {
     this.reply,
     required this.extra,
     this.medalInfo,
+    this.medalLevel = 0,
   });
 
   factory DanmakuMsg.fromPrefetch(Map<String, dynamic> obj) {
@@ -34,12 +38,12 @@ class DanmakuMsg {
     if (obj['reply'] case final Map map) {
       final replyMid = map['reply_mid'];
       if (replyMid != null && replyMid != 0) {
-        reply = Owner(
-          mid: replyMid,
-          name: map['reply_uname'],
-        );
+        reply = Owner(mid: replyMid, name: map['reply_uname']);
       }
     }
+    final medal = user['medal'] is Map<String, dynamic>
+        ? UinfoMedal.lightMedal(user['medal'] as Map<String, dynamic>)
+        : null;
     return DanmakuMsg(
       name: user['base']['name'],
       text: obj['text'],
@@ -55,9 +59,8 @@ class DanmakuMsg {
         ts: checkInfo['ts'],
         ct: checkInfo['ct'],
       ),
-      medalInfo: GlobalData().showMedal
-          ? UinfoMedal.lightMedal(user['medal'])
-          : null,
+      medalInfo: GlobalData().showMedal ? medal : null,
+      medalLevel: medal?.level ?? 0,
     );
   }
 

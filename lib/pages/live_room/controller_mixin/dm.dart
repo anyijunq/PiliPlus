@@ -24,7 +24,11 @@ mixin _LiveDMMixin
     if (res case Success(:final response)) {
       if (response != null && response.isNotEmpty) {
         messages.addAll(
-          response.where((item) => !isBlocked(item.text, item.extra.mid)),
+          response.where(
+            (item) =>
+                !isBlocked(item.text, item.extra.mid) &&
+                !DanmakuOptions.shouldBlockLiveDanmaku(item.medalLevel),
+          ),
         );
         scrollToBottom();
       }

@@ -33,7 +33,6 @@ import 'package:PiliPlus/pages/member/widget/medal_widget.dart';
 import 'package:PiliPlus/pages/save_panel/view.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_header_layout.dart';
-import 'package:PiliPlus/pages/video/reply/widgets/reply_layout.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_threaded_indent_box.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/zan_grpc.dart';
 import 'package:PiliPlus/pages/video/reply_reply/tree.dart';
@@ -140,15 +139,15 @@ Widget _replyTranslateButton({
 
 (EdgeInsets, BorderRadius?) _subReplyDecoration(int index, int length) {
   if (length == 1) {
-    return const (.fromLTRB(8, 5, 8, 5), .all(.circular(6)));
+    return const (.fromLTRB(12, 10, 12, 10), .all(.circular(8)));
   }
   if (index == 0) {
-    return const (.fromLTRB(8, 8, 8, 4), .vertical(top: .circular(6)));
+    return const (.fromLTRB(12, 10, 12, 5), .vertical(top: .circular(8)));
   }
   if (index == length - 1) {
-    return const (.fromLTRB(8, 4, 8, 8), .vertical(bottom: .circular(6)));
+    return const (.fromLTRB(12, 5, 12, 10), .vertical(bottom: .circular(8)));
   }
-  return const (.fromLTRB(8, 4, 8, 4), null);
+  return const (.fromLTRB(12, 5, 12, 5), null);
 }
 
 Widget _morePanelLayout({
@@ -252,7 +251,6 @@ class ReplyItemGrpc extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
 
     VoidCallback? onTap, onLongpress;
-    final Widget header = _buildHeader(context, colorScheme);
     Widget? vote;
     final Widget message;
     Widget? pictures;
@@ -261,6 +259,7 @@ class ReplyItemGrpc extends StatelessWidget {
     final divider = needsDivider
         ? Divider(
             height: 0.3,
+            thickness: 0.3,
             color: colorScheme.outline.withValues(alpha: 0.08),
           )
         : null;
@@ -270,15 +269,11 @@ class ReplyItemGrpc extends StatelessWidget {
 
       message = Text(
         reason!.desc,
-        style: TextStyle(
-          height: 1.75,
-          fontSize: 14,
-          color: colorScheme.error,
-        ),
+        style: TextStyle(height: 1.5, fontSize: 14, color: colorScheme.error),
       );
 
       actions = Align(
-        alignment: .topLeft,
+        alignment: .centerLeft,
         child: _replyTextButton(
           label: collapsed == 0 ? '折叠' : '展开 $collapsed 条评论',
           textStyle: _getActionStyle(colorScheme),
@@ -306,7 +301,7 @@ class ReplyItemGrpc extends StatelessWidget {
         maxLines: maxLines,
         overflow: overflow,
         primary: colorScheme.primary,
-        style: const TextStyle(height: 1.75, fontSize: 14),
+        style: const TextStyle(height: 1.5, fontSize: 15),
         TextSpan(
           children: [
             if (replyControl.isUpTop) ...[
@@ -360,15 +355,63 @@ class ReplyItemGrpc extends StatelessWidget {
 
     final isTree = depth >= 0;
 
-    Widget child = ReplyLayout(
-      pad: !isTree && replyLevel != 0,
-      header: header,
-      vote: vote,
-      message: message,
-      pictures: pictures,
-      actions: actions,
-      replies: replies,
-      divider: divider,
+    Widget child = Padding(
+      padding: EdgeInsets.fromLTRB(
+        12,
+        isTree ? 10 : 12,
+        8,
+        replies != null ? 8 : 10,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildAvatar(),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildNameRow(context, colorScheme),
+                    if (vote != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: vote,
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: message,
+                    ),
+                    if (pictures != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: pictures,
+                      ),
+                    if (actions != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: actions,
+                      ),
+                    if (replies != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: replies,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (divider != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 46, top: 4),
+              child: divider,
+            ),
+        ],
+      ),
     );
 
     if (isTree) {
@@ -395,36 +438,17 @@ class ReplyItemGrpc extends StatelessWidget {
   }
 
   void _toUserPage() => Get.toNamed('/member?mid=${replyItem.mid}');
-  Widget _buildHeader(BuildContext context, ColorScheme colorScheme) {
+
+  Widget _buildAvatar() {
     final memberV2 = replyItem.memberV2;
     final vip = memberV2.vip;
     final garb = memberV2.garb;
     final basic = memberV2.basic;
-    final senior = memberV2.senior;
     final official = memberV2.official;
-
-    Widget? garbWidget, fanNum;
-    if (GlobalData().showMedal && garb.hasCardImage()) {
-      garbWidget = CachedNetworkImage(
-        height: kReplyGarbHeight,
-        isCacheWidth: false,
-        gaplessPlayback: true,
-        imageUrl: ImageUtils.safeThumbnailUrl(garb.cardImage),
-      );
-      if (garb.hasCardNumber()) {
-        fanNum = Text(
-          '${garb.fanNumPrefix}\n${garb.cardNumber}',
-          style: TextStyle(
-            fontSize: 8,
-            fontFamily: Assets.digitalNum,
-            color: ColourUtils.parseColor(garb.cardFanColor),
-          ),
-        );
-      }
-    }
-
-    return ReplyHeaderLayout(
-      avatar: PendantAvatar(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _toUserPage,
+      child: PendantAvatar(
         basic.face,
         badgeSize: 14,
         size: kReplyAvatarSize,
@@ -434,53 +458,145 @@ class ReplyItemGrpc extends StatelessWidget {
             : null,
         pendantImage: garb.hasPendantImage() ? garb.pendantImage : null,
       ),
-      uname: Row(
-        spacing: 6,
-        mainAxisSize: .min,
-        children: [
-          Flexible(
-            child: Text(
-              basic.name,
-              maxLines: 1,
-              overflow: .ellipsis,
-              style: TextStyle(
-                color: (vip.status > 0 && vip.type == 2)
-                    ? colorScheme.vipColor
-                    : colorScheme.outline,
-                fontSize: 13,
-              ),
+    );
+  }
+
+  Widget _buildNameRow(BuildContext context, ColorScheme colorScheme) {
+    final memberV2 = replyItem.memberV2;
+    final vip = memberV2.vip;
+    final garb = memberV2.garb;
+    final basic = memberV2.basic;
+    final senior = memberV2.senior;
+
+    Widget? garbWidget;
+    if (GlobalData().showMedal && garb.hasCardImage()) {
+      Widget? fanNum;
+      if (garb.hasCardNumber()) {
+        fanNum = Text(
+          '${garb.fanNumPrefix}\n${garb.cardNumber}',
+          textAlign: TextAlign.right,
+          style: TextStyle(
+            fontSize: 8,
+            height: 1.1,
+            fontFamily: Assets.digitalNum,
+            color: ColourUtils.parseColor(garb.cardFanColor),
+          ),
+        );
+      }
+      garbWidget = Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: Stack(
+          alignment: Alignment.centerRight,
+          children: [
+            CachedNetworkImage(
+              height: kReplyGarbHeight,
+              isCacheWidth: false,
+              gaplessPlayback: true,
+              imageUrl: ImageUtils.safeThumbnailUrl(garb.cardImage),
             ),
-          ),
-          BiliUtils.levelPicture(
-            basic.level.toInt(),
-            isSeniorMember: senior.isSeniorMember == 1,
-            height: 11,
-          ),
-          if (replyItem.mid == upMid)
-            const PBadge(text: 'UP', size: .small, isStack: false, fontSize: 9)
-          else if (GlobalData().showMedal && memberV2.hasMedal())
-            _buildFansMedal(memberV2.medal),
-        ],
-      ),
-      ctime: Text.rich(
-        maxLines: 1,
-        overflow: .ellipsis,
-        style: TextStyle(fontSize: 11, color: colorScheme.outline),
-        TextSpan(
-          text: replyLevel == 0
-              ? DateFormatUtils.format(
-                  replyItem.ctime.toInt(),
-                  format: DateFormatUtils.longFormatDs,
-                )
-              : DateFormatUtils.dateFormat(replyItem.ctime.toInt()),
-          children: replyItem.replyControl.hasLocation()
-              ? [TextSpan(text: ' • ${replyItem.replyControl.location}')]
-              : null,
+            if (fanNum != null)
+              Padding(padding: const EdgeInsets.only(right: 4), child: fanNum),
+          ],
         ),
+      );
+    }
+
+    final nameRow = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Row(
+            spacing: 5,
+            children: [
+              Flexible(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _toUserPage,
+                  child: Text(
+                    basic.name,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    style: TextStyle(
+                      color: (vip.status > 0 && vip.type == 2)
+                          ? colorScheme.vipColor
+                          : colorScheme.primary,
+                      fontSize: 14,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+              BiliUtils.levelPicture(
+                basic.level.toInt(),
+                isSeniorMember: senior.isSeniorMember == 1,
+                height: 12,
+              ),
+              if (replyItem.mid == upMid)
+                const PBadge(
+                  text: 'UP',
+                  size: .small,
+                  isStack: false,
+                  fontSize: 9,
+                )
+              else if (GlobalData().showMedal && memberV2.hasMedal())
+                _buildFansMedal(memberV2.medal),
+            ],
+          ),
+        ),
+        ?garbWidget,
+      ],
+    );
+
+    if (replyLevel != 0) {
+      return nameRow;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        nameRow,
+        const SizedBox(height: 2),
+        Text.rich(
+          maxLines: 1,
+          overflow: .ellipsis,
+          style: TextStyle(fontSize: 11, color: colorScheme.outline),
+          TextSpan(
+            text: DateFormatUtils.format(
+              replyItem.ctime.toInt(),
+              format: DateFormatUtils.longFormatDs,
+            ),
+            children: replyItem.replyControl.hasLocation()
+                ? [TextSpan(text: ' • ${replyItem.replyControl.location}')]
+                : null,
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _buildTimeLocation() {
+    final date = DateFormatUtils.dateFormat(replyItem.ctime.toInt());
+    String location = replyItem.replyControl.location.trim();
+    if (location.isNotEmpty) {
+      location = location.replaceFirst(RegExp(r'^(IP属地|IP所在地)\s*[:：]\s*'), '');
+    }
+    return location.isEmpty ? date : '$date $location';
+  }
+
+  Widget _buildMoreButton(BuildContext context, ColorScheme colorScheme) {
+    return SizedBox(
+      width: 30,
+      height: 32,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        visualDensity: .compact,
+        iconSize: 18,
+        tooltip: '更多',
+        color: colorScheme.outline,
+        onPressed: () => _showMore(context),
+        icon: const Icon(Icons.more_vert),
       ),
-      fanNum: fanNum,
-      garb: garbWidget,
-      toUserPage: _toUserPage,
     );
   }
 
@@ -613,40 +729,53 @@ class ReplyItemGrpc extends StatelessWidget {
     }
 
     return Row(
-      spacing: 2,
       children: [
-        if (onReply != null)
-          _replyTextButton(
-            label: '回复',
-            textStyle: textStyle,
-            icon: Icon(
-              Icons.reply,
-              size: 18,
-              color: colorScheme.outline.withValues(alpha: 0.8),
-            ),
-            onPressed: () {
-              feedBack();
-              onReply!(replyItem);
-            },
+        Expanded(
+          child: Wrap(
+            spacing: 4,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (replyLevel != 0)
+                Text(
+                  _buildTimeLocation(),
+                  style: textStyle.copyWith(
+                    color: colorScheme.outline.withValues(alpha: 0.8),
+                  ),
+                ),
+              if (onReply != null)
+                _replyTextButton(
+                  label: '回复',
+                  textStyle: textStyle,
+                  onPressed: () {
+                    feedBack();
+                    onReply!(replyItem);
+                  },
+                ),
+              if (replyControl.translationSwitch ==
+                  .TRANSLATION_SWITCH_SHOW_TRANSLATION)
+                _buildTranslateBtn(
+                  context,
+                  colorScheme,
+                  replyControl,
+                  textStyle,
+                )
+              else if (replyControl.cardLabels.isNotEmpty)
+                Text(
+                  dialogBtn != null
+                      ? replyControl.cardLabels.first.textContent
+                      : replyControl.cardLabels
+                            .map((e) => e.textContent)
+                            .join('  '),
+                  style: textStyle.copyWith(color: colorScheme.secondary),
+                ),
+              ?dialogBtn,
+            ],
           ),
-        if (replyControl.translationSwitch ==
-            .TRANSLATION_SWITCH_SHOW_TRANSLATION)
-          _buildTranslateBtn(
-            context,
-            colorScheme,
-            replyControl,
-            textStyle,
-          )
-        else if (replyControl.cardLabels.isNotEmpty)
-          Text(
-            dialogBtn != null
-                ? replyControl.cardLabels.first.textContent
-                : replyControl.cardLabels.map((e) => e.textContent).join('  '),
-            style: textStyle.copyWith(color: colorScheme.secondary),
-          ),
-        ?dialogBtn,
-        const Spacer(),
+        ),
+        const SizedBox(width: 2),
         ZanButtonGrpc(replyItem: replyItem),
+        _buildMoreButton(context, colorScheme),
       ],
     );
   }
@@ -662,7 +791,8 @@ class ReplyItemGrpc extends StatelessWidget {
     return Material(
       animationDuration: Duration.zero,
       color: colorScheme.onInverseSurface,
-      borderRadius: const BorderRadius.all(Radius.circular(6)),
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -714,9 +844,9 @@ class ReplyItemGrpc extends StatelessWidget {
         padding: padding,
         child: TextEllipsis.rich(
           style: TextStyle(
-            height: 1.6,
+            height: 1.5,
             fontSize: 14,
-            color: colorScheme.onSurface.withValues(alpha: 0.85),
+            color: colorScheme.onSurface.withValues(alpha: 0.9),
           ),
           overflow: TextOverflow.ellipsis,
           maxLines: 2,
@@ -724,13 +854,11 @@ class ReplyItemGrpc extends StatelessWidget {
             children: [
               TextSpan(
                 text: childReply.member.name,
-                style: TextStyle(color: colorScheme.primary),
+                style: TextStyle(color: colorScheme.outline),
                 recognizer: NoDeadlineTapGestureRecognizer()
                   ..onTap = () {
                     feedBack();
-                    Get.toNamed(
-                      '/member?mid=${childReply.member.mid}',
-                    );
+                    Get.toNamed('/member?mid=${childReply.member.mid}');
                   },
               ),
               if (childReply.mid == upMid) ...[
@@ -772,29 +900,30 @@ class ReplyItemGrpc extends StatelessWidget {
     return InkWell(
       onTap: () => replyReply?.call(replyItem, null),
       borderRadius: isSingle
-          ? const .all(.circular(6))
-          : const .vertical(bottom: .circular(6)),
+          ? const .all(.circular(8))
+          : const .vertical(bottom: .circular(8)),
       child: Padding(
         padding: isSingle
-            ? const .fromLTRB(8, 6, 8, 6)
-            : const .fromLTRB(8, 5, 8, 8),
-        child: Text.rich(
-          TextSpan(
-            style: const TextStyle(fontSize: 12),
-            children: [
-              if (replyItem.replyControl.upReply)
-                TextSpan(
-                  text: 'UP主等人 ',
-                  style: TextStyle(
-                    color: colorScheme.onSurface.withValues(alpha: 0.85),
-                  ),
+            ? const .fromLTRB(12, 9, 12, 9)
+            : const .fromLTRB(12, 5, 12, 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (replyItem.replyControl.upReply)
+              Text(
+                'UP主等人 ',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: colorScheme.onSurface.withValues(alpha: 0.85),
                 ),
-              TextSpan(
-                text: '共${replyItem.count}条回复',
-                style: TextStyle(color: colorScheme.primary),
               ),
-            ],
-          ),
+            Text(
+              '共${replyItem.count}条回复',
+              style: TextStyle(fontSize: 12, color: colorScheme.primary),
+            ),
+            const SizedBox(width: 1),
+            Icon(Icons.chevron_right, size: 15, color: colorScheme.primary),
+          ],
         ),
       ),
     );

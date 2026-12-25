@@ -8,66 +8,51 @@ class VideoReplySkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     Color bgColor = ColorScheme.of(context).onInverseSurface;
     return Skeleton(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 8, 2),
-            child: Row(
-              spacing: 12,
-              children: [
-                ClipOval(
-                  child: Container(width: 34, height: 34, color: bgColor),
-                ),
-                Container(width: 80, height: 13, color: bgColor),
-              ],
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 14, 8, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipOval(child: Container(width: 34, height: 34, color: bgColor)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 110,
+                    height: 14,
+                    margin: const EdgeInsets.only(top: 2, bottom: 12),
+                    color: bgColor,
+                  ),
+                  Container(
+                    width: 300,
+                    height: 15,
+                    margin: const EdgeInsets.only(bottom: 6),
+                    color: bgColor,
+                  ),
+                  Container(
+                    width: 180,
+                    height: 15,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    color: bgColor,
+                  ),
+                  Row(
+                    children: [
+                      Container(width: 95, height: 12, color: bgColor),
+                      const Spacer(),
+                      Container(width: 44, height: 12, color: bgColor),
+                      const SizedBox(width: 14),
+                      Container(width: 24, height: 12, color: bgColor),
+                      const SizedBox(width: 14),
+                      Container(width: 12, height: 12, color: bgColor),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const .only(top: 4, left: 57, right: 6, bottom: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 300,
-                  height: 14,
-                  margin: const EdgeInsets.only(bottom: 4),
-                  color: bgColor,
-                ),
-                Container(
-                  width: 180,
-                  height: 14,
-                  margin: const EdgeInsets.only(bottom: 10),
-                  color: bgColor,
-                ),
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 14,
-                      margin: const EdgeInsets.only(bottom: 4),
-                      color: bgColor,
-                    ),
-                    const Spacer(),
-                    Container(
-                      width: 30,
-                      height: 14,
-                      margin: const EdgeInsets.only(bottom: 4),
-                      color: bgColor,
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 30,
-                      height: 14,
-                      margin: const EdgeInsets.only(bottom: 4),
-                      color: bgColor,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

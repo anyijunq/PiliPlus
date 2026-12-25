@@ -90,7 +90,12 @@ mixin _LiveDMStreamMixin
           // final midHash = first[7];
           final uid = user['uid'] as int;
           final msg = info[1];
-          if (isBlocked(msg, uid)) {
+          final medal = user['medal'] is Map<String, dynamic>
+              ? UinfoMedal.lightMedal(user['medal'] as Map<String, dynamic>)
+              : null;
+          if (isBlocked(msg, uid) ||
+              (!(isMainLogin && uid == mid) &&
+                  DanmakuOptions.shouldBlockLiveDanmaku(medal?.level ?? 0))) {
             return;
           }
           final Map<String, dynamic> extra = jsonDecode(content['extra']);
@@ -125,9 +130,8 @@ mixin _LiveDMStreamMixin
               uemote: uemote,
               extra: liveExtra,
               reply: reply,
-              medalInfo: GlobalData().showMedal
-                  ? UinfoMedal.lightMedal(user['medal'])
-                  : null,
+              medalInfo: GlobalData().showMedal ? medal : null,
+              medalLevel: medal?.level ?? 0,
             ),
             DanmakuContentItem(
               msg,
